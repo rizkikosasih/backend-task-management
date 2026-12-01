@@ -49,7 +49,26 @@ Seluruh endpoint antarmuka wajib mengembalikan struktur JSON konsisten menggunak
 }
 ```
 
-### 1.3 Respon Galat Validasi (422 Unprocessable Entity)
+### 1.3 Respon Sukses Berpaginasi Cursor (Keyset)
+
+Digunakan pada endpoint bervolume transaksi tinggi seperti `/api/notifications` melalui `ApiResponse::cursorPaginated`:
+
+```json
+{
+  "success": true,
+  "message": "Notifications retrieved successfully",
+  "data": [],
+  "meta": {
+    "per_page": 15,
+    "next_cursor": "eyJjcmVhdGVkX2F0IjoiMjAyNi0xMi0wMVQxMzowMDowMC4wMDAwMDBaIn0",
+    "prev_cursor": null,
+    "has_next_page": true,
+    "unread_count": 4
+  }
+}
+```
+
+### 1.4 Respon Galat Validasi (422 Unprocessable Entity)
 
 ```json
 {
@@ -66,7 +85,7 @@ Seluruh endpoint antarmuka wajib mengembalikan struktur JSON konsisten menggunak
 }
 ```
 
-### 1.4 Respon Galat Otorisasi dan Penolakan Akses (403 Forbidden)
+### 1.5 Respon Galat Otorisasi dan Penolakan Akses (403 Forbidden)
 
 ```json
 {

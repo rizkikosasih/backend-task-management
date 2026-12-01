@@ -77,9 +77,10 @@ class TaskService
             : TaskStatus::TODO;
 
         $task = Task::create($data);
+        $actorId = Auth::id();
 
-        if (!empty($data['assigned_to'])) {
-            TaskAssigned::dispatch($task);
+        if ($task->assigned_to !== null && $task->assigned_to !== $actorId) {
+            TaskAssigned::dispatch($task, $task->assigned_to, is_int($actorId) ? $actorId : null);
         }
 
         return $task->load(['project:id,name', 'user:id,name']);
@@ -94,9 +95,23 @@ class TaskService
             throw new AuthorizationException('Only the project owner can update task details.');
         }
 
+        $previousAssigneeId = $task->assigned_to;
+
         $task->update($data);
 
-        return $task->fresh(['project:id,name', 'user:id,name']);
+        $freshTask = $task->fresh(['project:id,name', 'user:id,name']);
+        $actorId = Auth::id();
+
+        if (
+            $freshTask instanceof Task
+            && $freshTask->assigned_to !== null
+            && $freshTask->assigned_to !== $previousAssigneeId
+            && $freshTask->assigned_to !== $actorId
+        ) {
+            TaskAssigned::dispatch($freshTask, $freshTask->assigned_to, is_int($actorId) ? $actorId : null);
+        }
+
+        return $freshTask ?? $task;
     }
 
     public function updateStatus(Task $task, string $status): Task

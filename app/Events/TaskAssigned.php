@@ -13,5 +13,13 @@ class TaskAssigned
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public function __construct(public Task $task) {}
+    public ?int $assigneeId;
+
+    public function __construct(
+        public Task $task,
+        ?int $assigneeId = null,
+        public ?int $assignedById = null,
+    ) {
+        $this->assigneeId = $assigneeId ?? $task->assigned_to;
+    }
 }

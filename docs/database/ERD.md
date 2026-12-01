@@ -13,6 +13,7 @@ erDiagram
     USERS ||--o{ COMMENTS : "writes (user_id)"
     USERS ||--o{ OAUTH_PROVIDERS : "links (user_id)"
     USERS ||--o{ PERSONAL_ACCESS_TOKENS : "owns (tokenable_id)"
+    USERS ||--o{ NOTIFICATIONS : "receives (notifiable_id)"
     PROJECTS ||--o{ TASKS : "contains (project_id)"
     TASKS ||--o{ COMMENTS : "has (task_id)"
 
@@ -71,6 +72,17 @@ erDiagram
         string email
         json profile_data
         timestamp connected_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    NOTIFICATIONS {
+        char id PK
+        string type
+        string notifiable_type
+        bigint notifiable_id
+        text data
+        timestamp read_at
         timestamp created_at
         timestamp updated_at
     }
@@ -155,3 +167,19 @@ Menampung riwayat integrasi penyedia identitas OAuth2 per pengguna.
 | `updated_at` | TIMESTAMP | Waktu modifikasi terakhir |
 
 *Indeks:* Unique composite index pada `(provider, provider_id)`.
+
+### 2.6 notifications
+Menampung rekaman notifikasi in-app polimorfik untuk pengguna sistem.
+
+| Kolom | Tipe Data | Keterangan |
+| :--- | :--- | :--- |
+| `id` | CHAR(36) | Kunci utama UUID |
+| `type` | VARCHAR(120) | Nama kelas notifikasi Laravel |
+| `notifiable_type` | VARCHAR(100) | Tipe model penerima polimorfik |
+| `notifiable_id` | BIGINT UNSIGNED | ID entitas penerima notifikasi |
+| `data` | TEXT | Payload JSON terstruktur notifikasi |
+| `read_at` | TIMESTAMP(6) | Stempel waktu dibaca (nullable) |
+| `created_at` | TIMESTAMP(6) | Waktu pembuatan entitas |
+| `updated_at` | TIMESTAMP(6) | Waktu modifikasi terakhir |
+
+*Indeks:* Composite index `notifications_notifiable_created_id_idx` pada `(notifiable_type, notifiable_id, created_at, id)` dan `notifications_notifiable_read_created_id_idx` pada `(notifiable_type, notifiable_id, read_at, created_at, id)`.

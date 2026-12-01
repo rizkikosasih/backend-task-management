@@ -55,7 +55,14 @@ php artisan ide-helper:generate php artisan ide-helper:meta
 - Run Application
 
 ```bash
-php artisan serve
+composer dev
+```
+
+Atau jalankan server HTTP API dan worker antrean secara terpisah:
+
+```bash
+php artisan serve --port=8101
+php artisan queue:listen --queue=notifications,default --tries=3 --backoff=10,60,300
 ```
 
 - Run Automated Tests
