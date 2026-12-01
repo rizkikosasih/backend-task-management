@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\TaskController;
@@ -19,9 +21,17 @@ Route::prefix('auth')->group(function () {
         ->name('login')
         ->middleware('throttle:api-auth');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-        Route::get('/me', [AuthController::class, 'me'])->name('me');
+        Route::get('/me', [AuthController::class, 'me'])
+            ->name('me')
+            ->middleware('throttle:api-reads');
+        Route::put('/profile', [ProfileController::class, 'modify'])
+            ->name('auth.profile.modify')
+            ->middleware('throttle:api-mutations');
+        Route::put('/password', [ProfileController::class, 'changePassword'])
+            ->name('auth.password.change')
+            ->middleware('throttle:api-password');
     });
 });
 
@@ -34,14 +44,30 @@ Route::prefix('oauth')->middleware('throttle:api-oauth')->group(function () {
         ->where('provider', 'google|github')
         ->name('oauth.callback');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/{provider}/link', [SocialAuthController::class, 'link'])
             ->where('provider', 'google|github')
             ->name('oauth.link');
     });
 });
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
+    Route::prefix('admin/users')->middleware('role:admin')->group(function () {
+        Route::get('/', [AdminUserController::class, 'index'])
+            ->name('admin.users.index')
+            ->middleware('throttle:api-reads');
+
+        Route::patch('/{user}/role', [AdminUserController::class, 'changeRole'])
+            ->whereNumber('user')
+            ->name('admin.users.change-role')
+            ->middleware('throttle:api-mutations');
+
+        Route::patch('/{user}/status', [AdminUserController::class, 'changeStatus'])
+            ->whereNumber('user')
+            ->name('admin.users.change-status')
+            ->middleware('throttle:api-mutations');
+    });
+
     Route::prefix('projects')->group(function () {
         Route::get('/', [ProjectController::class, 'index'])
             ->name('projects.index')

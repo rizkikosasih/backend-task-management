@@ -33,10 +33,12 @@ class RolePermissionSeeder extends Seeder
             'view comment',
             'create comment',
             'delete comment',
+
+            'manage users',
         ];
 
         foreach ($permissions as $permission) {
-            Permission::create(['name' => $permission]);
+            Permission::firstOrCreate(['name' => $permission]);
         }
 
         $admin->syncPermissions(Permission::all());

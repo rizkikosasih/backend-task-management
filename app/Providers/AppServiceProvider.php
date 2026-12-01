@@ -178,5 +178,21 @@ class AppServiceProvider extends ServiceProvider
                     );
                 });
         });
+
+        RateLimiter::for('api-password', function (Request $request) {
+            $user = $this->resolveRequestUser($request);
+            $key = $user ? 'user:'.$user->id : 'ip:'.$request->ip();
+
+            return Limit::perMinute(10)
+                ->by($key)
+                ->response(function (Request $request, array $headers) {
+                    return ApiResponse::error(
+                        'Batas frekuensi penggantian kata sandi terlampaui. Silakan tunggu beberapa saat.',
+                        null,
+                        429,
+                        $headers,
+                    );
+                });
+        });
     }
 }

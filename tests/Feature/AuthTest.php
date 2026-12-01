@@ -24,8 +24,8 @@ class AuthTest extends TestCase
         $payload = [
             'name' => 'John Doe',
             'email' => 'john@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
         ];
 
         $response = $this->postJson(route('register'), $payload);
@@ -45,13 +45,27 @@ class AuthTest extends TestCase
         $this->assertTrue($user->hasRole('member'));
     }
 
+    public function test_user_cannot_register_with_weak_password(): void
+    {
+        $payload = [
+            'name' => 'John Doe',
+            'email' => 'weak@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ];
+
+        $response = $this->postJson(route('register'), $payload);
+
+        $response->assertStatus(422)->assertJsonValidationErrors(['password']);
+    }
+
     public function test_user_cannot_register_with_mismatched_password(): void
     {
         $payload = [
             'name' => 'John Doe',
             'email' => 'john@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'mismatchedpassword',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Mismatched123!',
         ];
 
         $response = $this->postJson(route('register'), $payload);

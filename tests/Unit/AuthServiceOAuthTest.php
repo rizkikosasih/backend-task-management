@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Exceptions\BusinessException;
 use App\Models\OAuthProvider;
 use App\Models\User;
 use App\Services\AuthService;
@@ -52,6 +53,9 @@ class AuthServiceOAuthTest extends TestCase
         $this->assertEquals($email, $user->email);
         $this->assertEquals($name, $user->name);
         $this->assertTrue($user->is_oauth_user);
+        $this->assertFalse($user->has_local_password);
+        $this->assertTrue($user->is_active);
+        $this->assertEquals('https://example.com/avatar.jpg', $user->avatar_url);
         $this->assertTrue($user->hasRole('member'));
 
         $this->assertDatabaseHas('oauth_providers', [
@@ -97,6 +101,7 @@ class AuthServiceOAuthTest extends TestCase
         $user = $result['user'];
         $this->assertEquals($existingUser->id, $user->id);
         $this->assertTrue($user->is_oauth_user);
+        $this->assertTrue($user->has_local_password);
 
         $this->assertDatabaseHas('oauth_providers', [
             'user_id' => $user->id,
@@ -138,5 +143,28 @@ class AuthServiceOAuthTest extends TestCase
         $this->assertFalse($result['is_new_provider']);
         $this->assertNotEmpty($result['token']);
         $this->assertEquals($user->id, $result['user']->id);
+    }
+
+    public function test_login_or_register_via_oauth_rejects_deactivated_account(): void
+    {
+        $user = User::create([
+            'name' => 'Inactive OAuth User',
+            'email' => 'inactive.oauth@example.com',
+            'password' => bcrypt('Password123!'),
+            'is_oauth_user' => false,
+            'is_active' => false,
+            'deactivated_at' => now(),
+        ]);
+        $user->assignRole('member');
+
+        $this->expectException(BusinessException::class);
+        $this->expectExceptionCode(403);
+
+        $this->authService->loginOrRegisterViaOAuth(
+            'google',
+            'inactive-provider-id',
+            'inactive.oauth@example.com',
+            'Inactive OAuth User',
+        );
     }
 }

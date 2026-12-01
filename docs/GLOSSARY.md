@@ -12,6 +12,8 @@ Kamus istilah domain bisnis dan teknis untuk mencegah ambiguitas istilah pada ba
 - **RBAC (Role-Based Access Control):** Model pembatasan akses berdasarkan peran global (`admin`, `member`) yang dikelola via pustaka Spatie.
 - **ABAC (Attribute-Based Access Control):** Model pembatasan akses berbasis atribut kepemilikan dan relasi data (`created_by`, `assigned_to`) yang dievaluasi melalui Laravel Policy.
 - **Account Linking:** Penautan akun otomatis antara kredensial lokal dan penyedia OAuth2 (Google/GitHub) jika alamat email yang terverifikasi bernilai identik.
+- **Akun Murni OAuth2 (`has_local_password = false`):** Akun `User` yang didaftarkan melalui penyedia identitas `OAuth2` tanpa kata sandi lokal sehingga berhak menyetel kata sandi awal satu kali melalui `PUT /api/auth/password` tanpa `current_password`.
+- **Deaktivasi Akun Non-Destruktif (`is_active = false`):** Penonaktifan akses akun pengguna dengan pencabutan seluruh token `Laravel Sanctum`, pemblokiran login lokal/OAuth2, dan pemblokiran penugasan tugas baru tanpa menghapus relasi historis pada proyek, tugas, maupun komentar.
 
 ---
 

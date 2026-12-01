@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Exceptions\ApiExceptionTransformer;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\IdempotencyMiddleware;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
@@ -28,10 +29,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'idempotent' => IdempotencyMiddleware::class,
+            'active' => EnsureUserIsActive::class,
         ]);
 
         $middleware->priority([
             Authenticate::class,
+            EnsureUserIsActive::class,
             ThrottleRequests::class,
             ThrottleRequestsWithRedis::class,
         ]);

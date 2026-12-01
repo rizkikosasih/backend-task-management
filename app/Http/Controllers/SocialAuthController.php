@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\BusinessException;
 use App\Helpers\ApiResponse;
+use App\Http\Resources\UserResource;
 use App\Models\OAuthProvider;
 use App\Services\AuthService;
 use App\Services\OAuthService;
@@ -95,7 +96,7 @@ class SocialAuthController extends Controller
 
             return ApiResponse::success(
                 [
-                    'user' => $result['user'],
+                    'user' => new UserResource($result['user']),
                     'token' => $result['token'],
                     'is_new_account' => $result['is_new_account'],
                     'is_new_provider' => $result['is_new_provider'] ?? false,
@@ -106,8 +107,9 @@ class SocialAuthController extends Controller
         } catch (BusinessException $e) {
             if (!$request->wantsJson()) {
                 $frontendUrl = rtrim((string) config('app.frontend_url', 'http://localhost:5101'), '/');
+                $errorCode = $e->getCode() === 403 ? 'account_deactivated' : 'oauth_failed';
 
-                return redirect()->to("{$frontendUrl}/login?error=oauth_failed");
+                return redirect()->to("{$frontendUrl}/login?error={$errorCode}");
             }
 
             return ApiResponse::error($e->getMessage(), $e->getErrors(), $e->getCode() ?: 422);
@@ -171,8 +173,10 @@ class SocialAuthController extends Controller
                 'timestamp' => now()->toDateTimeString(),
             ]);
 
+            $user->load('roles:id,name');
+
             return ApiResponse::success(
-                ['user' => $user],
+                ['user' => new UserResource($user)],
                 "{$provider} linked successfully",
             );
         } catch (BusinessException $e) {

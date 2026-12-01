@@ -75,7 +75,7 @@ php artisan test
 
 ## Fitur Utama
 
-### 1. Authentication
+### 1. Authentication, Profile & Password
 
 Endpoint:
 
@@ -84,14 +84,33 @@ POST /api/auth/register
 POST /api/auth/login
 POST /api/auth/logout
 GET /api/auth/me
+PUT /api/auth/profile
+PUT /api/auth/password
 ```
 
 Fungsi:
 
-- registrasi user
-- login menghasilkan **API token**
-- logout revoke token
-- melihat profil user
+- registrasi user dengan kebijakan kata sandi ketat (huruf, angka, simbol)
+- login menghasilkan **API token** dan menolak akun nonaktif (`403`)
+- logout mencabut token sesi aktif
+- melihat dan memodifikasi profil user (`name`, `avatar_url` eksternal `https://` atau unggah berkas `avatar`)
+- mengganti kata sandi lokal atau menyetel kata sandi awal bagi akun murni `OAuth2` sekaligus mencabut sesi perangkat lain
+
+### 1.1 Admin User Management
+
+Endpoint (khusus peran `admin`):
+
+```
+GET /api/admin/users
+PATCH /api/admin/users/{user}/role
+PATCH /api/admin/users/{user}/status
+```
+
+Fungsi:
+
+- melihat daftar pengguna berpaginasi dengan pencarian (`name`/`email`) serta filter `role` dan `status`
+- mengubah peran `admin`/`member` dengan proteksi anti *self-demotion* dan *last active admin*
+- mendeaktivasi atau mereaktivasi akun secara non-destruktif beserta pencabutan seluruh token `Laravel Sanctum` saat deaktivasi
 
 ---
 
@@ -119,6 +138,7 @@ delete task
 view comment
 create comment
 delete comment
+manage users
 ```
 
 ---
