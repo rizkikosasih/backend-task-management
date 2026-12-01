@@ -133,7 +133,18 @@ Endpoint daftar data mendukung parameter kueri terstandarisasi:
 
 - `page`: Nomor halaman aktif (default: `1`).
 - `per_page`: Jumlah entitas per halaman (default: `10`, batas atas: `100`).
-- `search`: Kueri pencarian teks bebas pada nama proyek atau judul tugas.
-- `status`: Penyaringan status tugas (`todo`, `in_progress`, `done`).
+- `search`: Kueri pencarian teks bebas pada nama proyek, judul tugas, atau nama/email pengguna.
+- `role`: Penyaringan peran `RBAC` pengguna pada `/api/admin/users` (`admin`, `member`).
+- `status`: Penyaringan status tugas (`todo`, `in_progress`, `done`) atau status aktif akun pada `/api/admin/users` (`active`, `inactive`).
 - `project_id`: Penyaringan tugas berdasarkan kontainer proyek tertentu.
 - `assigned_to`: Penyaringan tugas berdasarkan pengguna penerima pekerjaan.
+
+---
+
+## 5. Named Rate Limiters Terdistribusi
+
+- `api-auth`: 10 permintaan/menit per kombinasi IP klien dan alamat email.
+- `api-password`: 10 permintaan/menit per `User` terotentikasi (`user:{id}`) atau IP klien khusus `PUT /api/auth/password`.
+- `api-oauth`: 15 permintaan/menit per `User` terotentikasi atau IP klien.
+- `api-mutations`: 60 permintaan/menit per `User` terotentikasi atau IP klien.
+- `api-reads`: 120 permintaan/menit per `User` terotentikasi atau IP klien.

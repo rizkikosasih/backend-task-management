@@ -89,6 +89,7 @@ Menambahkan tugas di bawah proyek yang ditentukan.
 - **Izin Diperlukan:** `create task`
 - **Otorisasi ABAC:** Hanya pemilik inisiator proyek (`project.created_by === user.id`)
 - **Header Khusus:** `X-Idempotency-Key` (UUID, direkomendasikan)
+- **Validasi Penerima (`assigned_to`):** Wajib merujuk pada `User` berstatus aktif (`is_active: true`); penugasan ke akun nonaktif ditolak dengan HTTP `422`.
 
 ### Payload Permintaan
 ```json
@@ -131,6 +132,7 @@ Mengubah informasi judul, deskripsi, penerima tugas, atau tenggat waktu.
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `update task detail`
 - **Otorisasi ABAC:** Hanya pemilik inisiator proyek induk (`task.project.created_by === user.id`)
+- **Validasi Penerima (`assigned_to`):** Perubahan `assigned_to` ke pengguna baru wajib menunjuk `User` aktif (`is_active: true`). Jika `assigned_to` tetap merujuk pada penerima historis sebelumnya yang kini nonaktif, modifikasi atribut tugas lain tetap diizinkan.
 
 ### Payload Permintaan
 ```json

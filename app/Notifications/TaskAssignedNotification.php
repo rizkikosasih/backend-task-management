@@ -93,6 +93,22 @@ class TaskAssignedNotification extends Notification implements ShouldQueue
             return false;
         }
 
+        $isRecipientActive = User::query()
+            ->whereKey($this->targetAssigneeId)
+            ->where('is_active', true)
+            ->exists();
+
+        if (!$isRecipientActive) {
+            Log::channel('notifications')->info('Skipped task assigned notification for inactive user', [
+                'channel' => $channel,
+                'task_id' => $freshTask->id,
+                'project_id' => $freshTask->project_id,
+                'assigned_to' => $this->targetAssigneeId,
+            ]);
+
+            return false;
+        }
+
         if ($channel === 'mail') {
             if (!$notifiable instanceof User || trim($notifiable->email) === '') {
                 Log::channel('notifications')->warning('Skipped task assigned email due to missing recipient email', [

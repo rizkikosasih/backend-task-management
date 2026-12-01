@@ -27,8 +27,9 @@ Sistem membedakan dua aktor utama dengan perpaduan kontrol akses berbasis peran 
 1. **Admin:**
    - Memiliki kendali pembuatan proyek baru.
    - Bertindak sebagai pemilik (*Owner*) atas proyek yang dibuatnya.
-   - Berhak mendelegasikan tugas kepada anggota lain pada proyek miliknya.
+   - Berhak mendelegasikan tugas kepada anggota aktif pada proyek miliknya.
    - Berhak memodifikasi dan menghapus seluruh tugas dan proyek yang ia inisiasi.
+   - Berhak mengelola daftar pengguna berpaginasi, memodifikasi peran (`admin`/`member`), serta mendeaktivasi dan mereaktivasi akun pengguna (dengan proteksi anti *self-action* dan *last active admin*).
 
 2. **Member:**
    - Menjalankan penugasan yang diberikan oleh Admin.
@@ -40,10 +41,13 @@ Sistem membedakan dua aktor utama dengan perpaduan kontrol akses berbasis peran 
 
 ## 4. Ruang Lingkup Fungsional
 
-### 4.1 Autentikasi dan Manajemen Sesi
-- Registrasi dan login lokal berbasis token (*Laravel Sanctum*).
-- Autentikasi pihak ketiga (*OAuth2*) melalui Google dan GitHub dengan mekanisme penautan akun otomatis berbasis kecocokan email.
+### 4.1 Autentikasi, Profil, Kredensial & Manajemen Sesi
+- Registrasi dan login lokal berbasis token (*Laravel Sanctum*) dengan aturan kompleksitas kata sandi (minimal 8 karakter kombinasi huruf, angka, dan simbol).
+- Autentikasi pihak ketiga (*OAuth2*) melalui Google dan GitHub dengan mekanisme penautan akun otomatis berbasis kecocokan email dan pelacakan status kata sandi lokal (`has_local_password`).
 - Penautan multi-penyedia identitas ke dalam satu entitas akun pengguna.
+- Modifikasi profil mandiri (`PUT /api/auth/profile`) untuk `name` dan avatar hibrida (`avatar_url` `https://` tervalidasi atau unggah berkas `avatar` maks 2 MB via `POST` + `_method=PUT`).
+- Penggantian kata sandi lokal dengan verifikasi kata sandi lama serta penyetelan kata sandi awal bagi akun murni `OAuth2` (`PUT /api/auth/password`) disertai pencabutan token sesi perangkat lain dan pembatasan frekuensi `api-password`.
+- Pengelolaan pengguna administratif (`/api/admin/users`) untuk daftar pengguna berpaginasi, modifikasi peran, dan deaktivasi/reaktivasi akun non-destruktif disertai pencabutan seluruh token aktif serta pemblokiran login lokal, callback `OAuth2`, dan penugasan tugas baru bagi akun nonaktif.
 - Pembatalan token sesi saat logout.
 
 ### 4.2 Manajemen Proyek

@@ -21,10 +21,14 @@ erDiagram
         bigint id PK
         string name
         string email UK
+        string avatar_url
         timestamp email_verified_at
         string password
         boolean is_oauth_user
+        boolean is_active
+        boolean has_local_password
         timestamp last_login_at
+        timestamp deactivated_at
         string remember_token
         timestamp created_at
         timestamp updated_at
@@ -100,14 +104,20 @@ Menampung entitas akun pengguna aplikasi.
 | `id` | BIGINT UNSIGNED | Kunci utama, auto-increment |
 | `name` | VARCHAR(255) | Nama lengkap pengguna |
 | `email` | VARCHAR(255) | Alamat email unik (*unique index*) |
+| `avatar_url` | VARCHAR(2048) | URL avatar eksternal `https://` atau path relatif lokal `avatars/{user_id}/{uuid}.{ext}` (nullable) |
 | `email_verified_at` | TIMESTAMP | Waktu verifikasi email (nullable) |
 | `password` | VARCHAR(255) | Hash kata sandi pengguna |
-| `is_oauth_user` | BOOLEAN | Penanda login pihak ketiga (default: false) |
+| `is_oauth_user` | BOOLEAN | Penanda tautan penyedia OAuth2 (default: false) |
+| `is_active` | BOOLEAN | Status aktif akun pengguna (NOT NULL, default: true) |
+| `has_local_password` | BOOLEAN | Penanda kepemilikan kata sandi lokal untuk membedakan akun murni OAuth2 (NOT NULL, default: true) |
 | `last_login_at` | TIMESTAMP | Waktu login terakhir (nullable) |
+| `deactivated_at` | TIMESTAMP(6) | Stempel waktu mikrodetik saat akun dinonaktifkan (nullable) |
 | `remember_token` | VARCHAR(100) | Token remember me bawaan Laravel |
 | `created_at` | TIMESTAMP(6) | Waktu pembuatan entitas |
 | `updated_at` | TIMESTAMP(6) | Waktu modifikasi terakhir |
 | `deleted_at` | TIMESTAMP | Penanda soft delete |
+
+*Indeks:* Composite index `users_active_created_id_idx` pada `(is_active, created_at, id)`.
 
 ### 2.2 projects
 Menampung kontainer proyek yang diinisiasi oleh Admin.
