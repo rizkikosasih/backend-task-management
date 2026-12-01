@@ -59,7 +59,8 @@
       "@php artisan migrate --graceful --ansi"
     ],
     "dev": [
-      "@php artisan serve"
+      "Composer\\Config::disableProcessTimeout",
+      "@php artisan app:dev"
     ],
     "lint": "vendor/bin/pint --test",
     "lint:fix": "vendor/bin/pint",

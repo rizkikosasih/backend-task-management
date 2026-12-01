@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Helpers\ApiResponse;
+use App\Listeners\LogFailedNotification;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Events\NotificationFailed;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\ServiceProvider;
@@ -22,7 +26,50 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureRateLimiterCacheStore();
+        $this->configureQueueConnection();
         $this->configureRateLimiters();
+        Event::listen(NotificationFailed::class, LogFailedNotification::class);
+    }
+
+    public function configureQueueConnection(): void
+    {
+        $defaultConnection = (string) config('queue.default', 'database');
+        $notificationConnection = config('queue.notification_connection');
+        $targetsRedis = $defaultConnection === 'redis' || $notificationConnection === 'redis';
+
+        if (!$targetsRedis) {
+            return;
+        }
+
+        if ($this->isRedisQueueAvailable()) {
+            return;
+        }
+
+        if ($defaultConnection === 'redis') {
+            config(['queue.default' => 'database']);
+        }
+
+        if ($notificationConnection === 'redis') {
+            config(['queue.notification_connection' => 'database']);
+        }
+
+        Log::channel('notifications')->warning('Redis queue connection unavailable; falling back to database queue driver.');
+    }
+
+    protected function isRedisQueueAvailable(): bool
+    {
+        if (!extension_loaded('redis')) {
+            return false;
+        }
+
+        try {
+            $redisConnection = (string) config('queue.connections.redis.connection', 'default');
+            Redis::connection($redisConnection)->ping();
+
+            return true;
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     protected function configureRateLimiterCacheStore(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 
@@ -38,6 +39,29 @@ class ApiResponse
                 'total' => $paginator->total(),
                 'has_next_page' => $paginator->hasMorePages(),
             ],
+        ]);
+    }
+
+    /**
+     * @param  CursorPaginator<int, mixed>  $paginator
+     * @param  array<string, mixed>  $extraMeta
+     */
+    public static function cursorPaginated(
+        CursorPaginator $paginator,
+        string $resource,
+        string $message = 'Data retrieved successfully',
+        array $extraMeta = [],
+    ): JsonResponse {
+        return response()->json([
+            'success' => true,
+            'message' => $message,
+            'data' => $resource::collection($paginator->items()),
+            'meta' => array_merge([
+                'per_page' => $paginator->perPage(),
+                'next_cursor' => $paginator->nextCursor()?->encode(),
+                'prev_cursor' => $paginator->previousCursor()?->encode(),
+                'has_next_page' => $paginator->hasMorePages(),
+            ], $extraMeta),
         ]);
     }
 

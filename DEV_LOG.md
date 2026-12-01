@@ -1,39 +1,17 @@
 # Developer Activity Log (DEV_LOG)
 
-Bulan Berjalan: November 2026  
+Bulan Berjalan: Desember 2026  
 Format: Tanggal - Pengembang - Ringkasan Aktivitas Teknis  
 
 ---
 
-## 2026-11-04
+## 2026-12-01
 
-### Penyelarasan Backlog Kesiapan Infrastruktur dan Arsitektur
-- Menyusun ekspansi register backlog pada `docs/TASKS.md` mencakup kesiapan infrastruktur Redis, rate limiting dinamis, audit trail terisolasi, dan observabilitas Monolog terstruktur.
+### Implementasi Worker Antrean Multi-Kanal & REST API Notifikasi
 
-### Otomasi Git Hook Pasca-Tarik Lintas Sistem Operasi
-- Menerapkan skrip sinkronisasi dinamis `.githooks/sync-local.sh` lintas sistem operasi untuk memeriksa mutasi manifes dependensi Composer, skema migrasi, dan konfigurasi.
-- Mengintegrasikan hook `post-merge` dan `post-rewrite` serta menambahkan skrip `setup:hooks` pada `composer.json` untuk pendaftaran otomatis konfigurasi `core.hooksPath`.
-
-### Penegakan Aturan Ekstensi Standar Gaya Kode Pint
-- Menerapkan aturan linter tambahan pada `pint.json` mencakup impor namespace global, penataan urutan impor alfabetis, dan pengetikan tipe data tegas.
-- Menyelaraskan 14 berkas yang melanggar aturan format baru via `vendor/bin/pint` serta memverifikasi kelulusan penuh pengujian PHPUnit dan Larastan.
-
----
-
-## 2026-11-01
-
-### Rekayasa Arsitektur dan Eliminasi Ketergantungan Eksternal
-- Mengeliminasi ketergantungan runtime Node.js beserta dependensi paket terkait dari repositori guna memfokuskan proyek murni pada kapabilitas backend Laravel.
-- Mengonfigurasi linter PHP native menggunakan Laravel Pint dengan aturan pengetikan ketat di seluruh berkas aplikasi.
-- Mengintegrasikan Larastan pada tingkat analisis level 5 dan menuntaskan deklarasi relasi serta tipe pengembalian Eloquent.
-- Memasang pustaka generator OpenAPI 3.0 via Scramble pada rute `/docs/api`.
-
-### Penambahan Kapabilitas Transaksional dan Integritas Data
-- Mengimplementasikan `IdempotencyMiddleware` dengan memanfaatkan header `X-Idempotency-Key` dan layer cache untuk memproteksi endpoint pembuatan proyek dan tugas dari duplikasi transaksi jaringan.
-- Menerapkan penguncian pesimistis (`lockForUpdate` di dalam transaksi basis data) pada metode transisi status di `TaskService` guna meniadakan risiko benturan data pada mutasi paralel.
-- Mengembangkan domain event `TaskAssigned` beserta listener `SendTaskAssignedNotification` untuk memisahkan logika orkestrasi penugasan dengan notifikasi latar belakang.
-
-### Penyelarasan Nama Repositori dan Otomasi CI
-- Menyelaraskan identitas repositori menjadi `backend-task-management` pada konfigurasi Composer, aturan kerja agen, dan rujukan publikasi.
-- Memperbaiki konfigurasi pengemasan artefak pada GitHub Actions workflow untuk menyelaraskan alur kerja otomatisasi pengujian dan analisis statis.
-- Menyusun standarisasi hierarki dokumen proyek sesuai matriks tata kelola dokumentasi workspace.
+- **Skema Basis Data In-App:** Menambahkan migrasi `2026_12_01_000001_create_notifications_table` bertipe `CHAR(36)` UUID, `TIMESTAMP(6)`, dan dua indeks B-Tree komposit (`notifications_notifiable_created_id_idx` serta `notifications_notifiable_read_created_id_idx`).
+- **Isolasi Antrean Multi-Kanal (`notifications`):** Membangun `TaskAssignedNotification` (`ShouldQueue`, `afterCommit`, retry 3 kali dengan backoff `[10, 60, 300]` detik), `TaskAssignedMail`, dan view `resources/views/emails/task-assigned*.blade.php` dengan auto-escaping Blade penuh.
+- **Kesenjangan Event & Ketahanan Koneksi:** Memperluas `TaskAssigned` (`assigneeId`, `assignedById`), memicu notifikasi pada `TaskService::create` dan delegasi ulang `TaskService::update` tanpa penugasan mandiri, menambahkan fallback otomatis `redis` ke `database` di `AppServiceProvider`, serta logging kegagalan terstruktur ke saluran harian `notifications` via `LogFailedNotification`.
+- **REST API `/api/notifications`:** Menyediakan `NotificationController`, `NotificationService`, `NotificationResource`, `IndexNotificationRequest`, dan `ApiResponse::cursorPaginated` dengan keyset cursor pagination, seleksi kolom eksplisit, serta validasi kepemilikan anti-IDOR.
+- **Orkestrator Paralel `composer dev`:** Menambahkan `DevServeCommand` (`app:dev`) berbasis `symfony/process` dengan penangkapan sinyal `SIGINT`/`SIGTERM` tanpa Node.js.
+- **Pengujian & Dokumentasi:** Menambahkan `TaskAssignedNotificationTest`, `NotificationApiTest`, dan `DevServeCommandTest`, kontrak `docs/api/contracts/notifications.md`, pembaruan `docs/api/STANDARDIZATION.md`, `docs/database/ERD.md`, `README.md`, serta ADR-007 pada `docs/DECISION_LOG.md`, dengan pengarsipan log November 2026 ke `docs/dev-logs/DEV_LOG-2026-11.md`.

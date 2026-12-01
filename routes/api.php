@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\TaskController;
@@ -102,4 +103,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
         ->name('comments.destroy')
         ->middleware(['permission:delete comment', 'throttle:api-mutations']);
+
+    Route::prefix('notifications')->group(function () {
+        Route::get('/', [NotificationController::class, 'index'])
+            ->name('notifications.index')
+            ->middleware('throttle:api-reads');
+
+        Route::patch('/read-all', [NotificationController::class, 'markAllAsRead'])
+            ->name('notifications.read-all')
+            ->middleware('throttle:api-mutations');
+
+        Route::patch('/{notification}/read', [NotificationController::class, 'markAsRead'])
+            ->whereUuid('notification')
+            ->name('notifications.read')
+            ->middleware('throttle:api-mutations');
+    });
 });
