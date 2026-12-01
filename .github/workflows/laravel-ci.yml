@@ -51,6 +51,7 @@ jobs:
 
       - name: Prepare Environment
         run: |
+          mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
           cp .env.example .env
           php artisan key:generate
 
